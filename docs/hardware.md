@@ -1,6 +1,6 @@
 # Hardware and bench wiring
 
-Target: LOLIN/WEMOS ESP32-S2 Mini, three bare WS2812B 5050 pixels, optional I2C SSD1306 128x64 OLED (0x3C). Verify the markings and datasheets for your actual modules before applying power.
+Target: LOLIN/WEMOS ESP32-S2 Mini, three bare WS2812B 5050 pixels, optional Hosyond 1.3-inch white I2C SH1106 128x64 OLED (0x3C or 0x3D). Verify the markings and datasheets for your actual modules before applying power.
 
 Official board pinout: https://www.wemos.cc/en/latest/s2/s2_mini.html
 
@@ -18,6 +18,10 @@ Official board pinout: https://www.wemos.cc/en/latest/s2/s2_mini.html
 
 Reserved input pins are not configured or used in phase 1.
 
+## OLED
+
+Use the SH1106 driver (not SSD1306), with no dedicated reset pin. Power the module from 3V3 so I2C pull-ups on a typical module are also at 3.3 V. Do not connect 5 V I2C pull-ups to the ESP32. Confirm the module voltage rating and pin labels before wiring. If neither supported address responds, the firmware continues without a display. The 1.3-inch diagonal refers to the screen, not the PCB or mounting hole spacing; measure your module before cutting wood.
+
 ## Three WS2812Bs
 
 Connect all three VDD pads in parallel to 5 V, and all VSS pads to common ground. Wire data sequentially: GPIO12 -> 74AHCT125 input -> output -> 330 ohm -> pixel 1 DIN; pixel 1 DOUT -> pixel 2 DIN; pixel 2 DOUT -> pixel 3 DIN. Leave pixel 3 DOUT disconnected.
@@ -34,7 +38,7 @@ Connect all three VDD pads in parallel to 5 V, and all VSS pads to common ground
 1. Flash using the bare board first; verify the native USB serial port appears after reset.
 2. Disconnect power. Wire one LED, then test the synthetic sender; the first pixel cycles green/red/amber/unknown.
 3. Disconnect power, add the remaining two pixels and their capacitors.
-4. Add the optional OLED. If yours is SH1106, 128x32, or a different address, adjust firmware before using it.
+4. Add the optional Hosyond SH1106 OLED (128x64). With power disconnected, connect its labelled GND, VCC, SCL and SDA pads to the pins above; verify labels instead of assuming connector order. Firmware probes 0x3C then 0x3D. A different display controller or resolution requires firmware changes. OLED-only testing is also supported; no pixels need to be installed to see Waiting for USB at boot.
 5. Stop the sender: all indicators must blink dim white after six seconds; display must say Disconnected. No green by default.
 6. Test actual status on an authorized Windows system before relying on the display.
 

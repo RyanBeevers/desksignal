@@ -4,17 +4,18 @@
 #include <Wire.h>
 #include <ArduinoJson.h>
 #include <Adafruit_NeoPixel.h>
-#include <Adafruit_SSD1306.h>
+#include <Adafruit_SH110X.h>
 #include <cstring>
 
 namespace {
 constexpr int LED_PIN = 12, LED_COUNT = 3, OLED_SDA = 33, OLED_SCL = 35;
-constexpr uint8_t OLED_ADDR = 0x3C, BRIGHTNESS = 32;
+constexpr uint8_t OLED_ADDRS[] = {0x3C, 0x3D};
+constexpr uint8_t BRIGHTNESS = 32;
 constexpr uint32_t HEARTBEAT_MS = 6000, PARTIAL_MS = 1000;
 constexpr size_t MAX_LINE = 512;
 USBCDC port;
 Adafruit_NeoPixel pixels(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);
-Adafruit_SSD1306 oled(128, 64, &Wire, -1);
+Adafruit_SH1106G oled(128, 64, &Wire, -1);
 enum class Tri { Unknown, No, Yes };
 enum class Presence { Unknown, Available, Busy, Away, DoNotDisturb, InACall, InAMeeting, Presenting, BeRightBack, Offline };
 struct Snapshot {
@@ -162,10 +163,10 @@ void render(uint32_t now) {
     if (!hasOLED) return;
     oled.clearDisplay();
     oled.setTextSize(1);
-    oled.setTextColor(SSD1306_WHITE);
+    oled.setTextColor(SH110X_WHITE);
     oled.setCursor(0, 0);
     oled.println("DeskSignal");
-    oled.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+    oled.drawLine(0, 10, 127, 10, SH110X_WHITE);
     oled.setCursor(0, 15);
     oled.println(!fresh ? (waiting ? "Waiting for USB" : "Disconnected") :
                  !known ? "Reader unavailable" : presenceText(current.availability));
@@ -189,9 +190,12 @@ void setup() {
     Wire.begin(OLED_SDA, OLED_SCL);
     Wire.setClock(100000);
     Wire.setTimeOut(30);
-    Wire.beginTransmission(OLED_ADDR);
-    if (Wire.endTransmission() == 0) {
-        hasOLED = oled.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR, false, false);
+    for (const uint8_t address : OLED_ADDRS) {
+        Wire.beginTransmission(address);
+        if (Wire.endTransmission() == 0) {
+            hasOLED = oled.begin(address, false);
+            break;
+        }
     }
     render(millis());
 }

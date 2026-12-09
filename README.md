@@ -2,7 +2,7 @@
 
 See your status. Control your calls.
 
-A wired desktop meeting-status indicator for an ESP32-S2 Mini, three WS2812B pixels and an optional SSD1306 I2C OLED. Built for a wooden desktop enclosure.
+A wired desktop meeting-status indicator for an ESP32-S2 Mini, three WS2812B pixels and an optional SH1106 I2C OLED. Built for a wooden desktop enclosure.
 
 ## Phase 1: status only
 
@@ -48,7 +48,7 @@ COM5 is an example; explicitly select the DeskSignal port. The bridge retries th
 - [Wiring and first power-on](docs/hardware.md)
 - [Status contract and validation](docs/protocol.md)
 
-Build target: LOLIN S2 Mini. OLED assumption: 128x64 SSD1306, address 0x3C, optional at boot. No headset charging circuit is implemented yet. Physical control buttons and volume HID are planned after status verification.
+Build target: LOLIN S2 Mini. OLED target: Hosyond 1.3-inch white 128x64 SH1106 I2C module, optional at boot; probes 0x3C then 0x3D. Connect at 3.3 V after verifying module pin labels and voltage rating. No headset charging circuit is implemented yet. Physical control buttons and volume HID are planned after status verification.
 
 The Teams UI Automation source is experimental. A reported unmuted Teams UI does not prove the headset is physically unmuted or audio is transmitted. Unknown values must never be treated as unmuted.
 
